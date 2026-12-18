@@ -12,7 +12,7 @@
     nav { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; padding:16px; border-bottom:1px solid var(--ouro); }
     nav a { color:var(--ouro); text-decoration:none; }
     header { text-align:center; padding:80px 16px; }
-    h1 { color:var(--ouro); font-size:2.5rem; letter-spacing:3px; }
+    h1 { color:var(--ouro); font-size:clamp(1.6rem,6vw,2.5rem); letter-spacing:3px; }
     h2 { color:var(--ouro); margin-bottom:12px; }
     section { max-width:800px; margin:24px auto; padding:24px; background:var(--painel); border-left:4px solid var(--ouro); }
     ol, ul { padding-left:20px; }
@@ -44,6 +44,9 @@
     #setores { border-left-color:#c0392b; }
     #alistamento { border-left-color:#2e8b57; }
     .versao { display:block; margin-top:6px; font-size:.7rem; color:#555; }
+    .material { margin-top:16px; padding:12px 16px; border:1px dashed var(--ouro); border-radius:4px; }
+    .material a { color:var(--ouro); }
+    .material .aviso { color:#aaa; font-size:.9rem; }
     footer .natal { color:var(--ouro); }
     @media (prefers-reduced-motion: reduce) { .floco, .luzes span { animation:none; } }
   </style>
@@ -60,7 +63,7 @@
 
   <header>
     <p class="festas">🎄 BOAS FESTAS 🎄</p>
-    <h1>EB DE LAGUNA</h1>
+    <h1>EXÉRCITO BRASILEIRO DE LAGUNA</h1>
     <p>Corporação de RP no One State</p>
     <a class="botao" href="#setores">Escolher meu setor</a>
   </header>
@@ -98,7 +101,7 @@
     </ul>
   </section>
 
-  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="versao">v1.12</span></footer>
+  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="versao">v1.20</span></footer>
 
   <script>
     // Luzes de Natal no topo
@@ -122,18 +125,20 @@
   <script>
     // Para mostrar o comando de um setor, adicione na linha dele:
     //   comando: { nome: "Nome do comandante", link: "link do perfil" }
+    // Para mostrar o material de estudos de um setor, adicione na linha dele:
+    //   material: "link do material"
     // O botão "Quero me alistar" leva ao perfil do comando do setor.
     // Para abrir um setor: troque aberto:false por aberto:true (ele precisa ter comando).
     const regimentos = [
       { nome: "1º Regimento", setores: [
-        { id: "sul",   nome: "Sul",   aberto: true, comando: { nome: "Don Milliard", link: "https://discord.com/users/1573134322917974206" } },
-        { id: "terra", nome: "Terra", aberto: false },
-        { id: "papa",  nome: "PAPA",  aberto: false }
+        { id: "sul",   nome: "Sul",   aberto: true, material: "", comando: { nome: "Don Milliard", link: "https://discord.com/users/1573134322917974206" } },
+        { id: "terra", nome: "Terra", aberto: false, material: "" },
+        { id: "papa",  nome: "PAPA",  aberto: false, material: "" }
       ]},
       { nome: "2º Regimento", setores: [
-        { id: "centro", nome: "Artilharia - Centro", aberto: true, comando: { nome: "Sr Takano", link: "https://discord.com/users/1479141006447345730" } },
-        { id: "aero",   nome: "Aero Leste", aberto: true, comando: { nome: "Rj Oliveira", link: "https://discord.com/users/1547577214382379049" } },
-        { id: "norte",  nome: "Norte",      aberto: true, comando: { nome: "Adon Salvatore", link: "https://discord.com/users/1173694432843931679" } }
+        { id: "centro", nome: "Artilharia - Centro", aberto: true, material: "https://docs.google.com/document/d/1pv5_EdXI7xEZNdMbKop_qKNFS_aedTCC/edit?usp=drivesdk&ouid=111441435220511674951&rtpof=true&sd=true", comando: { nome: "Sr Takano", link: "https://discord.com/users/1479141006447345730" } },
+        { id: "aero",   nome: "Aero Leste", aberto: true, material: "", comando: { nome: "Rj Oliveira", link: "https://discord.com/users/1547577214382379049" } },
+        { id: "norte",  nome: "Norte",      aberto: true, material: "", comando: { nome: "Adon Salvatore", link: "https://discord.com/users/1173694432843931679" } }
       ]}
     ];
 
@@ -160,9 +165,11 @@
         const painel = document.createElement("div");
         painel.className = "conteudo-setor";
         painel.id = st.id;
-        painel.innerHTML = "<h3 style='color:var(--ouro)'>" + st.nome + "</h3><p>" + reg.nome + " do EB de Laguna. " +
+        painel.innerHTML = "<h3 style='color:var(--ouro)'>" + st.nome + "</h3><p>" + reg.nome + " do Exército Brasileiro de Laguna. " +
           (st.aberto ? "Recrutamento aberto: a seleção é feita por voz dentro do jogo e a sua setagem é feita pelo Discord." : "O recrutamento ainda não está aberto para este setor.") + "</p>" +
           (st.comando ? '<p style="margin-top:8px"><strong>Comando:</strong> <a style="color:var(--ouro)" href="' + st.comando.link + '" target="_blank" rel="noopener">' + st.comando.nome + '</a></p>' : "") +
+          '<div class="material"><strong>📚 Material de estudos</strong><br>' +
+          (st.material ? '<a href="' + st.material + '" target="_blank" rel="noopener">Acessar material de estudos</a>' : '<span class="aviso">O material de estudos deste setor ainda não foi disponibilizado.</span>') + '</div>' +
           (st.aberto && st.comando ? '<a class="botao" href="' + st.comando.link + '" target="_blank" rel="noopener">Quero me alistar</a>' : "");
         boxPaineis.appendChild(painel);
 
