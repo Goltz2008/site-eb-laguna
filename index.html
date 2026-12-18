@@ -27,9 +27,29 @@
     .conteudo-setor { display:none; }
     .conteudo-setor.ativo { display:block; }
     .selo { font-size:.75rem; background:#333; color:#ccc; padding:2px 8px; border-radius:10px; margin-left:6px; }
+    /* Detalhes natalinos */
+    .luzes { display:flex; justify-content:space-around; height:26px; overflow:hidden; background:var(--preto); }
+    .luzes span { width:12px; height:12px; border-radius:50%; margin-top:6px; animation:piscar 1.6s infinite; box-shadow:0 0 10px currentColor; background:currentColor; position:relative; }
+    .luzes span::before { content:""; position:absolute; left:5px; top:-8px; width:2px; height:8px; background:#444; }
+    .luzes span:nth-child(4n+1) { color:#c0392b; }
+    .luzes span:nth-child(4n+2) { color:#c9a44c; animation-delay:.4s; }
+    .luzes span:nth-child(4n+3) { color:#2e8b57; animation-delay:.8s; }
+    .luzes span:nth-child(4n+4) { color:#f5f5f5; animation-delay:1.2s; }
+    @keyframes piscar { 50% { opacity:.35; } }
+    .festas { text-align:center; color:var(--ouro); letter-spacing:2px; font-size:.95rem; margin-bottom:8px; }
+    .flocos { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:5; }
+    .floco { position:absolute; top:-20px; color:#fff; opacity:.8; animation:cair linear infinite; }
+    @keyframes cair { to { transform:translateY(105vh) translateX(30px); } }
+    section { border-left-color:var(--ouro); }
+    #setores { border-left-color:#c0392b; }
+    #alistamento { border-left-color:#2e8b57; }
+    footer .natal { color:var(--ouro); }
+    @media (prefers-reduced-motion: reduce) { .floco, .luzes span { animation:none; } }
   </style>
 </head>
 <body>
+  <div class="luzes" aria-hidden="true"></div>
+  <div class="flocos" aria-hidden="true"></div>
   <nav>
     <a href="#sobre">Sobre</a>
     <a href="#setores">Setores</a>
@@ -38,6 +58,7 @@
   </nav>
 
   <header>
+    <p class="festas">🎄 BOAS FESTAS 🎄</p>
     <h1>EB DE LAGUNA</h1>
     <p>Corporação de RP no One State</p>
     <a class="botao" href="#setores">Escolher meu setor</a>
@@ -75,8 +96,27 @@
     </ul>
   </section>
 
-  <footer>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.</footer>
+  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.</footer>
 
+  <script>
+    // Luzes de Natal no topo
+    const luzes = document.querySelector(".luzes");
+    const qtd = Math.max(8, Math.floor(window.innerWidth / 40));
+    for (let i = 0; i < qtd; i++) luzes.appendChild(document.createElement("span"));
+
+    // Neve caindo
+    const flocos = document.querySelector(".flocos");
+    for (let i = 0; i < 35; i++) {
+      const f = document.createElement("span");
+      f.className = "floco";
+      f.textContent = "❄";
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.fontSize = (10 + Math.random() * 14) + "px";
+      f.style.animationDuration = (8 + Math.random() * 10) + "s";
+      f.style.animationDelay = (-Math.random() * 15) + "s";
+      flocos.appendChild(f);
+    }
+  </script>
   <script>
     // Para mostrar o comando de um setor, adicione na linha dele:
     //   comando: { nome: "Nome do comandante", link: "link do perfil" }
