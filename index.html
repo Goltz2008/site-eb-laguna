@@ -43,10 +43,17 @@
     section { border-left-color:var(--ouro); }
     #setores { border-left-color:#c0392b; }
     #alistamento { border-left-color:#2e8b57; }
+    .marca { display:block; margin-top:14px; color:var(--ouro); letter-spacing:2px; font-size:.85rem; }
     .versao { display:block; margin-top:6px; font-size:.7rem; color:#555; }
     .material { margin-top:16px; padding:12px 16px; border:1px dashed var(--ouro); border-radius:4px; }
     .material a { color:var(--ouro); }
     .material .aviso { color:#aaa; font-size:.9rem; }
+    #servidores { border-left-color:#c0392b; }
+    .servidor { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:12px 0; border-top:1px solid #333; }
+    .servidor:first-child { border-top:none; }
+    .servidor .botao { margin-top:0; padding:8px 20px; }
+    .servidor .aviso { color:#aaa; font-size:.9rem; }
+    #btn-musica { position:fixed; right:16px; bottom:16px; z-index:10; width:48px; height:48px; border-radius:50%; border:2px solid var(--ouro); background:var(--painel); color:var(--ouro); font-size:1.3rem; cursor:pointer; box-shadow:0 0 12px rgba(0,0,0,.6); }
     footer .natal { color:var(--ouro); }
     @media (prefers-reduced-motion: reduce) { .floco, .luzes span { animation:none; } }
   </style>
@@ -57,6 +64,7 @@
   <nav>
     <a href="#sobre">Sobre</a>
     <a href="#setores">Setores</a>
+    <a href="#servidores">Servidores</a>
     <a href="#alistamento">Alistamento</a>
     <a href="#regras">Regras</a>
   </nav>
@@ -81,6 +89,12 @@
     <div id="paineis"></div>
   </section>
 
+  <section id="servidores">
+    <h2>Servidores</h2>
+    <p style="margin-bottom:12px">Acesse os servidores oficiais:</p>
+    <div id="lista-servidores"></div>
+  </section>
+
   <section id="alistamento">
     <h2>Como se alistar</h2>
     <ol>
@@ -101,8 +115,60 @@
     </ul>
   </section>
 
-  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="versao">v1.20</span></footer>
+  <audio id="musica" src="musica-natal.mp3" loop preload="auto"></audio>
+  <button id="btn-musica" type="button" aria-label="Silenciar música" title="Silenciar música">🔊</button>
 
+  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="marca">Exército Brasileiro | Laguna BR</span><span class="versao">v1.26</span></footer>
+
+  <script>
+    // Música de fundo com botão para silenciar
+    const audio = document.getElementById("musica");
+    const btnMusica = document.getElementById("btn-musica");
+    audio.volume = 0.3;
+    let silenciada = false;
+    try { silenciada = localStorage.getItem("musicaSilenciada") === "1"; } catch (e) {}
+
+    function atualizaBotao() {
+      const tocando = !silenciada;
+      btnMusica.textContent = tocando ? "🔊" : "🔇";
+      btnMusica.title = btnMusica.ariaLabel = tocando ? "Silenciar música" : "Ativar música";
+    }
+    function tocar() { if (!silenciada) audio.play().catch(() => {}); }
+
+    btnMusica.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      silenciada = !silenciada;
+      try { localStorage.setItem("musicaSilenciada", silenciada ? "1" : "0"); } catch (e) {}
+      if (silenciada) audio.pause(); else audio.play().catch(() => {});
+      atualizaBotao();
+    });
+
+    // Navegadores bloqueiam som automático: tenta já, e começa no primeiro toque/clique
+    atualizaBotao();
+    tocar();
+    ["click", "touchstart", "keydown"].forEach(ev =>
+      document.addEventListener(ev, function iniciar() {
+        if (btnMusica.contains(document.activeElement) && ev === "keydown") return;
+        tocar();
+        if (!audio.paused) ["click", "touchstart", "keydown"].forEach(e2 => document.removeEventListener(e2, iniciar));
+      })
+    );
+  </script>
+  <script>
+    // Cole os links dos servidores entre as aspas. Deixando vazio, aparece "link em breve".
+    const servidores = [
+      { nome: "Servidor Operacional", link: "https://discord.gg/SVqbrWFFUD" },
+      { nome: "Servidor Principal do One State", link: "https://discord.gg/mD4qFcxpE5" }
+    ];
+    const boxServ = document.getElementById("lista-servidores");
+    servidores.forEach(sv => {
+      const d = document.createElement("div");
+      d.className = "servidor";
+      d.innerHTML = "<strong>" + sv.nome + "</strong>" +
+        (sv.link ? '<a class="botao" href="' + sv.link + '" target="_blank" rel="noopener">Entrar</a>' : '<span class="aviso">Link em breve</span>');
+      boxServ.appendChild(d);
+    });
+  </script>
   <script>
     // Luzes de Natal no topo
     const luzes = document.querySelector(".luzes");
@@ -125,7 +191,7 @@
   <script>
     // Para mostrar o comando de um setor, adicione na linha dele:
     //   comando: { nome: "Nome do comandante", link: "link do perfil" }
-    // Para mostrar o material de estudos de um setor, adicione na linha dele:
+    // Para mostrar o manual do recruta de um setor, adicione na linha dele:
     //   material: "link do material"
     // O botão "Quero me alistar" leva ao perfil do comando do setor.
     // Para abrir um setor: troque aberto:false por aberto:true (ele precisa ter comando).
@@ -168,8 +234,8 @@
         painel.innerHTML = "<h3 style='color:var(--ouro)'>" + st.nome + "</h3><p>" + reg.nome + " do Exército Brasileiro de Laguna. " +
           (st.aberto ? "Recrutamento aberto: a seleção é feita por voz dentro do jogo e a sua setagem é feita pelo Discord." : "O recrutamento ainda não está aberto para este setor.") + "</p>" +
           (st.comando ? '<p style="margin-top:8px"><strong>Comando:</strong> <a style="color:var(--ouro)" href="' + st.comando.link + '" target="_blank" rel="noopener">' + st.comando.nome + '</a></p>' : "") +
-          '<div class="material"><strong>📚 Material de estudos</strong><br>' +
-          (st.material ? '<a href="' + st.material + '" target="_blank" rel="noopener">Acessar material de estudos</a>' : '<span class="aviso">O material de estudos deste setor ainda não foi disponibilizado.</span>') + '</div>' +
+          '<div class="material"><strong>📚 Manual do recruta</strong><br>' +
+          (st.material ? '<a href="' + st.material + '" target="_blank" rel="noopener">Acessar manual do recruta</a>' : '<span class="aviso">O manual do recruta deste setor ainda não foi disponibilizado.</span>') + '</div>' +
           (st.aberto && st.comando ? '<a class="botao" href="' + st.comando.link + '" target="_blank" rel="noopener">Quero me alistar</a>' : "");
         boxPaineis.appendChild(painel);
 
