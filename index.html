@@ -43,6 +43,7 @@
     section { border-left-color:var(--ouro); }
     #setores { border-left-color:#c0392b; }
     #alistamento { border-left-color:#2e8b57; }
+    .versao { display:block; margin-top:6px; font-size:.7rem; color:#555; }
     footer .natal { color:var(--ouro); }
     @media (prefers-reduced-motion: reduce) { .floco, .luzes span { animation:none; } }
   </style>
@@ -80,8 +81,9 @@
   <section id="alistamento">
     <h2>Como se alistar</h2>
     <ol>
-      <li>Escolha seu setor e entre no Discord.</li>
-      <li>Participe do recrutamento por voz.</li>
+      <li>Escolha seu setor e envie um pedido de amizade ao comando pelo Discord.</li>
+      <li>Participe do recrutamento por voz dentro do jogo.</li>
+      <li>Após aprovado, receba sua setagem pelo Discord.</li>
       <li>Padronize seu nome no Discord.</li>
       <li>Salve a macro de continência.</li>
     </ol>
@@ -96,7 +98,7 @@
     </ul>
   </section>
 
-  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.</footer>
+  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="versao">v1.12</span></footer>
 
   <script>
     // Luzes de Natal no topo
@@ -159,7 +161,7 @@
         painel.className = "conteudo-setor";
         painel.id = st.id;
         painel.innerHTML = "<h3 style='color:var(--ouro)'>" + st.nome + "</h3><p>" + reg.nome + " do EB de Laguna. " +
-          (st.aberto ? "Recrutamento aberto, feito por voz no Discord." : "O recrutamento ainda não está aberto para este setor.") + "</p>" +
+          (st.aberto ? "Recrutamento aberto: a seleção é feita por voz dentro do jogo e a sua setagem é feita pelo Discord." : "O recrutamento ainda não está aberto para este setor.") + "</p>" +
           (st.comando ? '<p style="margin-top:8px"><strong>Comando:</strong> <a style="color:var(--ouro)" href="' + st.comando.link + '" target="_blank" rel="noopener">' + st.comando.nome + '</a></p>' : "") +
           (st.aberto && st.comando ? '<a class="botao" href="' + st.comando.link + '" target="_blank" rel="noopener">Quero me alistar</a>' : "");
         boxPaineis.appendChild(painel);
