@@ -18,6 +18,15 @@
     ol, ul { padding-left:20px; }
     .botao { display:inline-block; margin-top:24px; padding:12px 28px; background:var(--ouro); color:var(--preto); font-weight:bold; text-decoration:none; border-radius:4px; }
     footer { text-align:center; padding:24px 16px; font-size:.85rem; color:#999; }
+
+    /* Abas de setores */
+    .abas { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .aba { background:transparent; color:var(--ouro); border:1px solid var(--ouro); padding:10px 18px; border-radius:4px; cursor:pointer; font-size:1rem; }
+    .aba.ativa { background:var(--ouro); color:var(--preto); font-weight:bold; }
+    .aba.breve { opacity:.5; }
+    .conteudo-setor { display:none; }
+    .conteudo-setor.ativo { display:block; }
+    .selo { font-size:.75rem; background:#333; color:#ccc; padding:2px 8px; border-radius:10px; margin-left:6px; }
   </style>
 </head>
 <body>
@@ -31,8 +40,7 @@
   <header>
     <h1>EB DE LAGUNA</h1>
     <p>Corporação de RP no One State</p>
-    <!-- Troque o # pelo link de convite do seu Discord -->
-    <a class="botao" href="https://discord.com/users/1479141006447345730">Quero me alistar</a>
+    <a class="botao" href="#setores">Escolher meu setor</a>
   </header>
 
   <section id="sobre">
@@ -42,13 +50,16 @@
 
   <section id="setores">
     <h2>Setores</h2>
-    <p><strong>Artilharia - Centro</strong> (2º Regimento)</p>
+    <p style="margin-bottom:16px">Escolha o setor em que você quer servir:</p>
+
+    <div id="regimentos"></div>
+    <div id="paineis"></div>
   </section>
 
   <section id="alistamento">
     <h2>Como se alistar</h2>
     <ol>
-      <li>Entre no nosso Discord.</li>
+      <li>Escolha seu setor e entre no Discord.</li>
       <li>Participe do recrutamento por voz.</li>
       <li>Padronize seu nome no Discord.</li>
       <li>Salve a macro de continência.</li>
@@ -65,5 +76,69 @@
   </section>
 
   <footer>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.</footer>
+
+  <script>
+    // Para mostrar o comando de um setor, adicione na linha dele:
+    //   comando: { nome: "Nome do comandante", link: "link do perfil" }
+    // Para abrir o recrutamento de um setor: troque aberto:false por aberto:true
+    // e coloque o link do Discord em link.
+    // Convite do Discord usado por todos os setores. Cole o seu link aqui:
+    const DISCORD = "https://discord.gg/hY7vwznk4";
+    // Se um setor tiver convite próprio, adicione link: "..." na linha dele.
+
+    const regimentos = [
+      { nome: "1º Regimento", setores: [
+        { id: "sul",   nome: "Sul",   aberto: true, comando: { nome: "Don Milliard", link: "https://discord.com/users/1573134322917974206" } },
+        { id: "terra", nome: "Terra", aberto: false },
+        { id: "papa",  nome: "PAPA",  aberto: false }
+      ]},
+      { nome: "2º Regimento", setores: [
+        { id: "centro", nome: "Artilharia - Centro", aberto: true, comando: { nome: "Sr Takano", link: "https://discord.com/users/1479141006447345730" } },
+        { id: "aero",   nome: "Aero Leste", aberto: true, comando: { nome: "Rj Oliveira", link: "https://discord.com/users/1547577214382379049" } },
+        { id: "norte",  nome: "Norte",      aberto: true, comando: { nome: "Adon Salvatore", link: "https://discord.com/users/1173694432843931679" } }
+      ]}
+    ];
+
+    const boxReg = document.getElementById("regimentos");
+    const boxPaineis = document.getElementById("paineis");
+
+    regimentos.forEach(reg => {
+      const titulo = document.createElement("h3");
+      titulo.textContent = reg.nome;
+      titulo.style.cssText = "color:var(--ouro);margin:16px 0 8px";
+      boxReg.appendChild(titulo);
+
+      const linha = document.createElement("div");
+      linha.className = "abas";
+      boxReg.appendChild(linha);
+
+      reg.setores.forEach(st => {
+        const aba = document.createElement("button");
+        aba.className = "aba" + (st.aberto ? "" : " breve");
+        aba.dataset.alvo = st.id;
+        aba.innerHTML = st.nome + (st.aberto ? "" : ' <span class="selo">em breve</span>');
+        linha.appendChild(aba);
+
+        const painel = document.createElement("div");
+        painel.className = "conteudo-setor";
+        painel.id = st.id;
+        painel.innerHTML = "<h3 style='color:var(--ouro)'>" + st.nome + "</h3><p>" + reg.nome + " do EB de Laguna. " +
+          (st.aberto ? "Recrutamento aberto, feito por voz no Discord." : "O recrutamento ainda não está aberto para este setor.") + "</p>" +
+          (st.comando ? '<p style="margin-top:8px"><strong>Comando:</strong> <a style="color:var(--ouro)" href="' + st.comando.link + '" target="_blank" rel="noopener">' + st.comando.nome + '</a></p>' : "") +
+          (st.aberto ? '<a class="botao" href="' + (st.link || DISCORD) + '">Quero me alistar</a>' : "");
+        boxPaineis.appendChild(painel);
+
+        aba.addEventListener("click", () => {
+          document.querySelectorAll(".aba").forEach(x => x.classList.remove("ativa"));
+          document.querySelectorAll(".conteudo-setor").forEach(x => x.classList.remove("ativo"));
+          aba.classList.add("ativa");
+          painel.classList.add("ativo");
+        });
+      });
+    });
+
+    // Abre o Centro por padrão
+    document.querySelector('[data-alvo="centro"]').click();
+  </script>
 </body>
 </html>
