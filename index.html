@@ -80,12 +80,8 @@
   <script>
     // Para mostrar o comando de um setor, adicione na linha dele:
     //   comando: { nome: "Nome do comandante", link: "link do perfil" }
-    // Para abrir o recrutamento de um setor: troque aberto:false por aberto:true
-    // e coloque o link do Discord em link.
-    // Convite do Discord usado por todos os setores. Cole o seu link aqui:
-    const DISCORD = "#";
-    // Se um setor tiver convite próprio, adicione link: "..." na linha dele.
-
+    // O botão "Quero me alistar" leva ao perfil do comando do setor.
+    // Para abrir um setor: troque aberto:false por aberto:true (ele precisa ter comando).
     const regimentos = [
       { nome: "1º Regimento", setores: [
         { id: "sul",   nome: "Sul",   aberto: true, comando: { nome: "Don Milliard", link: "https://discord.com/users/1573134322917974206" } },
@@ -125,7 +121,7 @@
         painel.innerHTML = "<h3 style='color:var(--ouro)'>" + st.nome + "</h3><p>" + reg.nome + " do EB de Laguna. " +
           (st.aberto ? "Recrutamento aberto, feito por voz no Discord." : "O recrutamento ainda não está aberto para este setor.") + "</p>" +
           (st.comando ? '<p style="margin-top:8px"><strong>Comando:</strong> <a style="color:var(--ouro)" href="' + st.comando.link + '" target="_blank" rel="noopener">' + st.comando.nome + '</a></p>' : "") +
-          (st.aberto ? '<a class="botao" href="' + (st.link || DISCORD) + '">Quero me alistar</a>' : "");
+          (st.aberto && st.comando ? '<a class="botao" href="' + st.comando.link + '" target="_blank" rel="noopener">Quero me alistar</a>' : "");
         boxPaineis.appendChild(painel);
 
         aba.addEventListener("click", () => {
