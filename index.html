@@ -53,7 +53,18 @@
     .servidor:first-child { border-top:none; }
     .servidor .botao { margin-top:0; padding:8px 20px; }
     .servidor .aviso { color:#aaa; font-size:.9rem; }
-    #btn-musica { position:fixed; right:16px; bottom:16px; z-index:10; width:48px; height:48px; border-radius:50%; border:2px solid var(--ouro); background:var(--painel); color:var(--ouro); font-size:1.3rem; cursor:pointer; box-shadow:0 0 12px rgba(0,0,0,.6); }
+    /* Administração e guerra de recrutamento */
+    #faixa-guerra .guerra-aviso { background:#4a1d1d; border:1px solid #c0392b; color:#ffd7d2; padding:10px 14px; border-radius:4px; margin-bottom:16px; font-weight:bold; }
+    #admin { border-left-color:#c9a44c; }
+    #admin label { display:block; margin:12px 0 4px; color:var(--ouro); }
+    #admin input[type=email], #admin input[type=password] { width:100%; padding:10px; background:var(--preto); color:var(--texto); border:1px solid var(--ouro); border-radius:4px; font-size:1rem; }
+    #admin .chave { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid #333; color:var(--texto); margin:0; cursor:pointer; }
+    #admin .chave.guerra { border-top:none; color:#ffd7d2; font-weight:bold; }
+    #admin .chave input { width:20px; height:20px; }
+    #admin a { color:var(--ouro); }
+    #admin .msg { margin-top:14px; padding:10px 14px; border-radius:4px; background:#222; }
+    #admin .msg.erro { background:#4a1d1d; color:#ffb3b3; }
+    #admin .msg.ok { background:#1d4d33; color:#b6f0cd; }
     footer .natal { color:var(--ouro); }
     @media (prefers-reduced-motion: reduce) { .floco, .luzes span { animation:none; } }
   </style>
@@ -85,6 +96,7 @@
     <h2>Setores</h2>
     <p style="margin-bottom:16px">Escolha o setor em que você quer servir:</p>
 
+    <div id="faixa-guerra"></div>
     <div id="regimentos"></div>
     <div id="paineis"></div>
   </section>
@@ -115,45 +127,27 @@
     </ul>
   </section>
 
-  <audio id="musica" src="musica-natal.mp3" loop preload="auto"></audio>
-  <button id="btn-musica" type="button" aria-label="Silenciar música" title="Silenciar música">🔊</button>
+  <section id="admin" hidden>
+    <h2>⭐ Administração</h2>
+    <div id="admin-login">
+      <p class="aviso" id="admin-aviso" style="margin-bottom:8px"></p>
+      <label for="adm-email">E-mail</label>
+      <input type="email" id="adm-email" autocomplete="username">
+      <label for="adm-senha">Senha</label>
+      <input type="password" id="adm-senha" autocomplete="current-password">
+      <button class="botao" id="adm-entrar" type="button" style="margin-top:16px">Entrar</button>
+    </div>
+    <div id="admin-painel" hidden>
+      <p class="aviso" style="margin-bottom:12px">Ative o setor no dia do recrutamento dele. Na guerra de recrutamento, ative a chave geral para liberar todos de uma vez. As mudanças valem na hora para todo mundo.</p>
+      <label class="chave guerra"><input type="checkbox" id="chk-guerra"> ⚔️ Guerra de recrutamento (libera TODOS os setores)</label>
+      <div id="chaves-setores"></div>
+      <p class="aviso" style="margin-top:12px">Sessão: <span id="adm-quem"></span> · <a href="#" id="adm-sair">sair</a></p>
+    </div>
+    <div class="msg" id="adm-msg" hidden></div>
+  </section>
 
-  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="marca">Exército Brasileiro | Laguna BR</span><span class="versao">v1.26</span></footer>
+  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="marca">Exército Brasileiro | Laguna BR</span><span class="versao">v1.32</span></footer>
 
-  <script>
-    // Música de fundo com botão para silenciar
-    const audio = document.getElementById("musica");
-    const btnMusica = document.getElementById("btn-musica");
-    audio.volume = 0.3;
-    let silenciada = false;
-    try { silenciada = localStorage.getItem("musicaSilenciada") === "1"; } catch (e) {}
-
-    function atualizaBotao() {
-      const tocando = !silenciada;
-      btnMusica.textContent = tocando ? "🔊" : "🔇";
-      btnMusica.title = btnMusica.ariaLabel = tocando ? "Silenciar música" : "Ativar música";
-    }
-    function tocar() { if (!silenciada) audio.play().catch(() => {}); }
-
-    btnMusica.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      silenciada = !silenciada;
-      try { localStorage.setItem("musicaSilenciada", silenciada ? "1" : "0"); } catch (e) {}
-      if (silenciada) audio.pause(); else audio.play().catch(() => {});
-      atualizaBotao();
-    });
-
-    // Navegadores bloqueiam som automático: tenta já, e começa no primeiro toque/clique
-    atualizaBotao();
-    tocar();
-    ["click", "touchstart", "keydown"].forEach(ev =>
-      document.addEventListener(ev, function iniciar() {
-        if (btnMusica.contains(document.activeElement) && ev === "keydown") return;
-        tocar();
-        if (!audio.paused) ["click", "touchstart", "keydown"].forEach(e2 => document.removeEventListener(e2, iniciar));
-      })
-    );
-  </script>
   <script>
     // Cole os links dos servidores entre as aspas. Deixando vazio, aparece "link em breve".
     const servidores = [
@@ -189,67 +183,199 @@
     }
   </script>
   <script>
-    // Para mostrar o comando de um setor, adicione na linha dele:
-    //   comando: { nome: "Nome do comandante", link: "link do perfil" }
-    // Para mostrar o manual do recruta de um setor, adicione na linha dele:
-    //   material: "link do material"
-    // O botão "Quero me alistar" leva ao perfil do comando do setor.
-    // Para abrir um setor: troque aberto:false por aberto:true (ele precisa ter comando).
+    // ===== CONFIGURAÇÃO DO FIREBASE (para o administrador ativar os setores) =====
+    // Sem isso preenchido, o site usa o "aberto: true/false" de cada setor abaixo.
+    const DB_URL = "https://eb-laguna-default-rtdb.firebaseio.com";   // ex.: "https://eb-laguna-default-rtdb.firebaseio.com" (sem barra no fim)
+    const API_KEY = "AIzaSyCw5Ookq1higcpter8XeSNxxHmMlufsCv0";  // "Chave de API da Web" do projeto Firebase
+
+    // Cada setor tem até 3 comandos (1º, 2º e 3º), nesta ordem. Deixe nome: "" se a vaga estiver livre.
+    //   comandos: [ { nome: "Nome", link: "link do perfil no Discord" }, ... ]
+    // Para mostrar o manual do recruta de um setor: material: "link do material"
+    // O botão "Quero me alistar" leva ao perfil do 1º comando que tiver link.
+    // "aberto" é o padrão. Com o Firebase configurado, quem decide é o administrador (página /#admin).
+    const CARGOS = ["1º Comando", "2º Comando", "3º Comando"];
     const regimentos = [
       { nome: "1º Regimento", setores: [
-        { id: "sul",   nome: "Sul",   aberto: true, material: "", comando: { nome: "Don Milliard", link: "https://discord.com/users/1573134322917974206" } },
-        { id: "terra", nome: "Terra", aberto: false, material: "" },
-        { id: "papa",  nome: "PAPA",  aberto: false, material: "" }
+        { id: "sul", nome: "Sul", aberto: true, material: "", comandos: [
+          { nome: "Don Milliard", link: "https://discord.com/users/1573134322917974206" },
+          { nome: "Dona Milliard", link: "https://discord.com/users/697809677932691578" },
+          { nome: "Ace MPV", link: "https://discord.com/users/1015746061874249788" }
+        ]},
+        { id: "terra", nome: "Terra", aberto: true, material: "", comandos: [
+          { nome: "Faby Dagny", link: "https://discord.com/users/1560699898628935861" },
+          { nome: "King Gomes", link: "" },
+          { nome: "", link: "" }
+        ]},
+        { id: "papa", nome: "PAPA", aberto: true, material: "", comandos: [
+          { nome: "Sr Tinhoso", link: "https://discord.com/users/1356085130493558845" },
+          { nome: "Kauan Castellano", link: "https://discord.com/users/1516937250338898022" },
+          { nome: "Nyx Castellano", link: "https://discord.com/users/1350939562603708446" }
+        ]}
       ]},
       { nome: "2º Regimento", setores: [
-        { id: "centro", nome: "Artilharia - Centro", aberto: true, material: "https://docs.google.com/document/d/1pv5_EdXI7xEZNdMbKop_qKNFS_aedTCC/edit?usp=drivesdk&ouid=111441435220511674951&rtpof=true&sd=true", comando: { nome: "Sr Takano", link: "https://discord.com/users/1479141006447345730" } },
-        { id: "aero",   nome: "Aero Leste", aberto: true, material: "", comando: { nome: "Rj Oliveira", link: "https://discord.com/users/1547577214382379049" } },
-        { id: "norte",  nome: "Norte",      aberto: true, material: "", comando: { nome: "Adon Salvatore", link: "https://discord.com/users/1173694432843931679" } }
+        { id: "centro", nome: "Artilharia - Centro", aberto: true, material: "https://docs.google.com/document/d/1pv5_EdXI7xEZNdMbKop_qKNFS_aedTCC/edit?usp=drivesdk&ouid=111441435220511674951&rtpof=true&sd=true", comandos: [
+          { nome: "Sr Takano", link: "https://discord.com/users/1479141006447345730" },
+          { nome: "Oh Takachi", link: "https://discord.com/users/1544491633725153331" },
+          { nome: "Sr Takudo", link: "https://discord.com/users/870492478103502880" }
+        ]},
+        { id: "aero", nome: "Aero Leste", aberto: true, material: "", comandos: [
+          { nome: "Rj Oliveira", link: "https://discord.com/users/1547577214382379049" },
+          { nome: "Sra Kih", link: "https://discord.com/users/950916497142849546" },
+          { nome: "Anaya Ghelardi", link: "https://discord.com/users/1540216438856359960" }
+        ]},
+        { id: "norte", nome: "Norte", aberto: true, material: "", comandos: [
+          { nome: "Adon Salvatore", link: "https://discord.com/users/1173694432843931679" },
+          { nome: "Thay Surtada", link: "https://discord.com/users/602487489802010634" },
+          { nome: "Souza West", link: "https://discord.com/users/1150381584999010384" }
+        ]}
       ]}
     ];
 
     const boxReg = document.getElementById("regimentos");
     const boxPaineis = document.getElementById("paineis");
+    const faixaGuerra = document.getElementById("faixa-guerra");
 
-    regimentos.forEach(reg => {
-      const titulo = document.createElement("h3");
-      titulo.textContent = reg.nome;
-      titulo.style.cssText = "color:var(--ouro);margin:16px 0 8px";
-      boxReg.appendChild(titulo);
+    // Estado vindo do banco: { guerra: bool, setores: { id: bool } }  (null = usar o "aberto" padrão)
+    let estado = null;
+    const dbUrl = () => DB_URL.replace(/\/$/, "");
+    const setorAberto = st => estado ? !!(estado.guerra || (estado.setores && estado.setores[st.id])) : st.aberto;
 
-      const linha = document.createElement("div");
-      linha.className = "abas";
-      boxReg.appendChild(linha);
+    function montar() {
+      const atualEl = document.querySelector(".aba.ativa");
+      const atual = atualEl ? atualEl.dataset.alvo : "centro";
+      boxReg.innerHTML = ""; boxPaineis.innerHTML = "";
+      faixaGuerra.innerHTML = (estado && estado.guerra) ? '<div class="guerra-aviso">⚔️ GUERRA DE RECRUTAMENTO: todos os setores estão com o recrutamento aberto!</div>' : "";
 
-      reg.setores.forEach(st => {
-        const aba = document.createElement("button");
-        aba.className = "aba" + (st.aberto ? "" : " breve");
-        aba.dataset.alvo = st.id;
-        aba.innerHTML = st.nome + (st.aberto ? "" : ' <span class="selo">em breve</span>');
-        linha.appendChild(aba);
+      regimentos.forEach(reg => {
+        const titulo = document.createElement("h3");
+        titulo.textContent = reg.nome;
+        titulo.style.cssText = "color:var(--ouro);margin:16px 0 8px";
+        boxReg.appendChild(titulo);
 
-        const painel = document.createElement("div");
-        painel.className = "conteudo-setor";
-        painel.id = st.id;
-        painel.innerHTML = "<h3 style='color:var(--ouro)'>" + st.nome + "</h3><p>" + reg.nome + " do Exército Brasileiro de Laguna. " +
-          (st.aberto ? "Recrutamento aberto: a seleção é feita por voz dentro do jogo e a sua setagem é feita pelo Discord." : "O recrutamento ainda não está aberto para este setor.") + "</p>" +
-          (st.comando ? '<p style="margin-top:8px"><strong>Comando:</strong> <a style="color:var(--ouro)" href="' + st.comando.link + '" target="_blank" rel="noopener">' + st.comando.nome + '</a></p>' : "") +
-          '<div class="material"><strong>📚 Manual do recruta</strong><br>' +
-          (st.material ? '<a href="' + st.material + '" target="_blank" rel="noopener">Acessar manual do recruta</a>' : '<span class="aviso">O manual do recruta deste setor ainda não foi disponibilizado.</span>') + '</div>' +
-          (st.aberto && st.comando ? '<a class="botao" href="' + st.comando.link + '" target="_blank" rel="noopener">Quero me alistar</a>' : "");
-        boxPaineis.appendChild(painel);
+        const linha = document.createElement("div");
+        linha.className = "abas";
+        boxReg.appendChild(linha);
 
-        aba.addEventListener("click", () => {
-          document.querySelectorAll(".aba").forEach(x => x.classList.remove("ativa"));
-          document.querySelectorAll(".conteudo-setor").forEach(x => x.classList.remove("ativo"));
-          aba.classList.add("ativa");
-          painel.classList.add("ativo");
+        reg.setores.forEach(st => {
+          const aberto = setorAberto(st);
+          const aba = document.createElement("button");
+          aba.className = "aba" + (aberto ? "" : " breve");
+          aba.dataset.alvo = st.id;
+          aba.innerHTML = st.nome + (aberto ? "" : ' <span class="selo">em breve</span>');
+          linha.appendChild(aba);
+
+          const painel = document.createElement("div");
+          painel.className = "conteudo-setor";
+          painel.id = st.id;
+          painel.innerHTML = "<h3 style='color:var(--ouro)'>" + st.nome + "</h3><p>" + reg.nome + " do Exército Brasileiro de Laguna. " +
+            (aberto ? "Recrutamento aberto: a seleção é feita por voz dentro do jogo e a sua setagem é feita pelo Discord." : "O recrutamento ainda não está aberto para este setor. Ele é aberto no dia do recrutamento do setor.") + "</p>" +
+            (st.comandos.some(c => c.nome) ? '<p style="margin-top:8px"><strong>Comando:</strong></p><ul style="margin-top:4px">' +
+              st.comandos.map((c, i) => c.nome ? '<li>' + CARGOS[i] + ': ' + (c.link ? '<a style="color:var(--ouro)" href="' + c.link + '" target="_blank" rel="noopener">' + c.nome + '</a>' : c.nome) + '</li>' : "").join("") + '</ul>' : "") +
+            '<div class="material"><strong>📚 Manual do recruta</strong><br>' +
+            (st.material ? '<a href="' + st.material + '" target="_blank" rel="noopener">Acessar manual do recruta</a>' : '<span class="aviso">O manual do recruta deste setor ainda não foi disponibilizado.</span>') + '</div>' +
+            (aberto && st.comandos.some(c => c.nome && c.link) ? '<a class="botao" href="' + st.comandos.find(c => c.nome && c.link).link + '" target="_blank" rel="noopener">Quero me alistar</a>' : "");
+          boxPaineis.appendChild(painel);
+
+          aba.addEventListener("click", () => {
+            document.querySelectorAll(".aba").forEach(x => x.classList.remove("ativa"));
+            document.querySelectorAll(".conteudo-setor").forEach(x => x.classList.remove("ativo"));
+            aba.classList.add("ativa");
+            painel.classList.add("ativo");
+          });
         });
       });
+
+      const alvo = document.querySelector('[data-alvo="' + atual + '"]') || document.querySelector('[data-alvo="centro"]');
+      alvo.click();
+    }
+
+    // Lê o estado do banco (visitantes e admin). Se falhar, mantém o que já estava.
+    async function carregarEstado() {
+      if (!DB_URL) return;
+      try {
+        const r = await fetch(dbUrl() + "/estado.json", { cache: "no-store" });
+        if (!r.ok) return;
+        const novo = await r.json();
+        if (JSON.stringify(novo) !== JSON.stringify(estado)) { estado = novo; montar(); }
+      } catch (e) {}
+    }
+
+    montar();
+    carregarEstado();
+    setInterval(carregarEstado, 60000);
+
+    /* ================= ÁREA DO ADMINISTRADOR (abra o site com /#admin no final) ================= */
+    const secAdmin = document.getElementById("admin");
+    const admLogin = document.getElementById("admin-login");
+    const admPainel = document.getElementById("admin-painel");
+    const admMsg = document.getElementById("adm-msg");
+    let token = null;
+
+    function admMostra(t, tipo) { admMsg.hidden = false; admMsg.className = "msg " + (tipo || ""); admMsg.textContent = t; }
+
+    function verificaHash() {
+      if (location.hash === "#admin") {
+        secAdmin.hidden = false;
+        document.getElementById("admin-aviso").textContent = (DB_URL && API_KEY)
+          ? "Entre com o e-mail e a senha do administrador."
+          : "O Firebase ainda não foi configurado (faltam DB_URL e API_KEY no código).";
+        secAdmin.scrollIntoView({ behavior: "smooth" });
+      } else if (!token) { secAdmin.hidden = true; }
+    }
+    window.addEventListener("hashchange", verificaHash);
+    verificaHash();
+
+    function desenhaChaves() {
+      const base = estado || { guerra: false, setores: {} };
+      document.getElementById("chk-guerra").checked = !!base.guerra;
+      const box = document.getElementById("chaves-setores");
+      box.innerHTML = "";
+      regimentos.forEach(reg => reg.setores.forEach(st => {
+        const marcado = estado ? !!(estado.setores && estado.setores[st.id]) : st.aberto;
+        const l = document.createElement("label");
+        l.className = "chave";
+        l.innerHTML = '<input type="checkbox" data-setor="' + st.id + '"' + (marcado ? " checked" : "") + '> ' + reg.nome + " — " + st.nome;
+        box.appendChild(l);
+      }));
+    }
+
+    async function salvarEstado() {
+      const novo = { guerra: document.getElementById("chk-guerra").checked, setores: {} };
+      document.querySelectorAll("#chaves-setores input").forEach(i => { novo.setores[i.dataset.setor] = i.checked; });
+      try {
+        const r = await fetch(dbUrl() + "/estado.json?auth=" + encodeURIComponent(token), { method: "PUT", body: JSON.stringify(novo) });
+        if (r.status === 401 || r.status === 403) { token = null; admPainel.hidden = true; admLogin.hidden = false; admMostra("Sua sessão expirou ou você não tem permissão. Entre de novo.", "erro"); return; }
+        if (!r.ok) throw new Error(r.status);
+        estado = novo; montar();
+        admMostra("Salvo! Já vale para todos os visitantes.", "ok");
+      } catch (e) { admMostra("Não foi possível salvar. Tente de novo.", "erro"); }
+    }
+
+    document.getElementById("adm-entrar").addEventListener("click", async () => {
+      if (!DB_URL || !API_KEY) { admMostra("Configure DB_URL e API_KEY no código primeiro.", "erro"); return; }
+      const email = document.getElementById("adm-email").value.trim();
+      const senha = document.getElementById("adm-senha").value;
+      try {
+        const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(API_KEY), {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, password: senha, returnSecureToken: true })
+        });
+        if (!r.ok) { admMostra("E-mail ou senha incorretos.", "erro"); return; }
+        token = (await r.json()).idToken;
+        document.getElementById("adm-senha").value = "";
+        document.getElementById("adm-quem").textContent = email;
+        admLogin.hidden = true; admPainel.hidden = false; admMsg.hidden = true;
+        await carregarEstado();
+        desenhaChaves();
+      } catch (e) { admMostra("Não foi possível entrar. Verifique a internet.", "erro"); }
     });
 
-    // Abre o Centro por padrão
-    document.querySelector('[data-alvo="centro"]').click();
+    document.getElementById("chk-guerra").addEventListener("change", salvarEstado);
+    document.getElementById("chaves-setores").addEventListener("change", salvarEstado);
+    document.getElementById("adm-sair").addEventListener("click", e => {
+      e.preventDefault(); token = null; admPainel.hidden = true; admLogin.hidden = false; admMsg.hidden = true;
+      secAdmin.hidden = true; history.replaceState(null, "", location.pathname);
+    });
   </script>
 </body>
 </html>
