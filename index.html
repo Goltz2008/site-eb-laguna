@@ -75,6 +75,12 @@
     .rec-manual label { display:flex; align-items:center; gap:10px; margin-top:12px; cursor:pointer; color:var(--texto); }
     .rec-manual input { width:20px; height:20px; }
     .rec-cmd .botao.bloqueado { opacity:.35; pointer-events:none; filter:grayscale(1); }
+    .rec-serv { background:var(--preto); border:1px solid #333; border-radius:6px; padding:12px; }
+    .rec-serv .botao { margin-top:0; padding:8px 18px; font-size:.9rem; }
+    .rec-serv label { display:flex; align-items:center; gap:10px; margin-top:12px; cursor:pointer; color:var(--texto); }
+    .rec-serv input { width:20px; height:20px; }
+    #rec-resto.trancado { opacity:.35; filter:grayscale(1); pointer-events:none; user-select:none; }
+    #rec-trava-serv { color:#e0b0a8; font-size:.85rem; margin:14px 0 0; }
     #rec-trava { color:#e0b0a8; font-size:.85rem; margin:6px 0; }
     .alerta-nick { background:#4a3a12; border:1px solid var(--ouro); color:#ffe9a8; padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:.9rem; }
     .rec-nome input { width:100%; padding:10px; background:var(--preto); color:var(--texto); border:1px solid var(--ouro); border-radius:4px; font-size:1rem; }
@@ -140,6 +146,7 @@
     <h2>Como se alistar</h2>
     <ol>
       <li>Escolha seu setor e clique em <strong>Quero me alistar</strong>.</li>
+      <li>Entre no <strong>servidor operacional</strong> e confirme na janela.</li>
       <li>Leia o manual do recruta e marque que leu.</li>
       <li>Ajuste seu nome no Discord para <strong>[REC] SEU NOME [SEU SETOR]</strong>, usando o seu <strong>nickname do jogo</strong>.</li>
       <li>Salve a macro de continência no jogo.</li>
@@ -174,9 +181,13 @@
       <button id="rec-fechar" type="button" aria-label="Fechar">×</button>
       <h3 id="rec-titulo">Quero me alistar</h3>
       <p class="sub" id="rec-sub"></p>
-      <h4 id="h-manual">1. Leia o manual do recruta</h4>
+      <h4 id="h-serv">1. Entre no servidor operacional</h4>
+      <div class="rec-serv" id="rec-serv"></div>
+      <p id="rec-trava-serv">🔒 Entre no servidor e marque a caixa acima para liberar os próximos passos.</p>
+      <div id="rec-resto" class="trancado" inert>
+      <h4 id="h-manual">2. Leia o manual do recruta</h4>
       <div id="rec-manual"></div>
-      <h4 id="h-nome">2. Ajuste seu nome no Discord</h4>
+      <h4 id="h-nome">3. Ajuste seu nome no Discord</h4>
       <div class="rec-nome">
         <p class="sub" style="margin-bottom:8px">O nome do recruta segue o padrão <strong>[REC] SEU NOME [SEU SETOR]</strong>.</p>
         <p class="alerta-nick">⚠️ Use o seu <strong>nickname (nome) do jogo</strong>, exatamente como aparece lá. Não use o apelido do Discord.</p>
@@ -184,12 +195,13 @@
         <input type="text" id="rec-nome-in" maxlength="24" placeholder="Seu nickname no jogo" autocomplete="off">
         <div class="rec-nome-res"><code id="rec-nome-out"></code><button type="button" class="botao" id="rec-nome-copiar">Copiar</button></div>
       </div>
-      <h4 id="h-macros">3. Copie as macros</h4>
+      <h4 id="h-macros">4. Copie as macros</h4>
       <div id="rec-macros"></div>
-      <h4 id="h-cmd">4. Chame o comando no Discord</h4>
+      <h4 id="h-cmd">5. Chame o comando no Discord</h4>
       <div id="rec-disp" hidden></div>
       <p class="sub" id="rec-dica" style="margin-bottom:6px"></p>
       <div id="rec-comandos"></div>
+      </div>
     </div>
   </div>
 
@@ -334,9 +346,30 @@
         try { document.execCommand("copy") ? ok() : erro(); } catch (e) { erro(e); } t.remove();
       });
     }
+    let servOk = false;
     function abrirRec(st, reg) {
       document.getElementById("rec-titulo").textContent = "Alistamento — " + st.nome;
       document.getElementById("rec-sub").textContent = reg.nome + " do Exército Brasileiro de Laguna";
+
+      // Passo 1: servidor operacional (trava o resto até o recruta confirmar)
+      const boxServ1 = document.getElementById("rec-serv");
+      const resto = document.getElementById("rec-resto");
+      const travaServ = document.getElementById("rec-trava-serv");
+      const linkOp = (servidores[0] && servidores[0].link) || "";
+      boxServ1.innerHTML = '<p class="sub" style="margin-bottom:10px">Você precisa estar no servidor operacional para falar com o comando. Se já está nele, é só marcar a caixa. O comando vai conferir se você está no servidor.</p>' +
+        (linkOp ? '<a class="botao" target="_blank" rel="noopener">🛡️ Entrar no servidor operacional</a>' : '') +
+        '<label><input type="checkbox" id="rec-no-serv"> Já entrei no servidor operacional</label>';
+      if (linkOp) boxServ1.querySelector("a").href = linkOp;
+      const chkServ = document.getElementById("rec-no-serv");
+      chkServ.checked = servOk;
+      const aplicaServ = () => {
+        const ok = chkServ.checked;
+        resto.classList.toggle("trancado", !ok);
+        if (ok) resto.removeAttribute("inert"); else resto.setAttribute("inert", "");
+        travaServ.hidden = ok;
+      };
+      chkServ.addEventListener("change", () => { servOk = chkServ.checked; aplicaServ(); });
+      aplicaServ();
 
       const boxMan = document.getElementById("rec-manual");
       boxMan.innerHTML = "";
@@ -386,7 +419,7 @@
       const temMacros = boxM.children.length > 0;
       document.getElementById("h-macros").hidden = !temMacros;
       boxM.hidden = !temMacros;
-      document.getElementById("h-cmd").textContent = (temMacros ? "4" : "3") + ". Chame o comando no Discord";
+      document.getElementById("h-cmd").textContent = (temMacros ? "5" : "4") + ". Chame o comando no Discord";
 
       const boxC = document.getElementById("rec-comandos");
       boxC.innerHTML = "";
@@ -480,7 +513,7 @@
             (aberto && st.comandos.some(c => c.nome) ? '<button type="button" class="botao" data-rec="' + st.id + '">Quero me alistar</button>' : "");
           boxPaineis.appendChild(painel);
           const btnRec = painel.querySelector("[data-rec]");
-          if (btnRec) btnRec.addEventListener("click", () => abrirRec(st, reg));
+          if (btnRec) btnRec.addEventListener("click", () => { servOk = false; abrirRec(st, reg); });
 
           aba.addEventListener("click", () => {
             document.querySelectorAll(".aba").forEach(x => x.classList.remove("ativa"));
