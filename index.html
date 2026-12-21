@@ -1,7 +1,9 @@
 <!DOCTYPE html>
+<!-- ⚔ Forjado por Takano · Exército Brasileiro de Laguna -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta name="author" content="Takano">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Exército Brasileiro de Laguna | RP One State</title>
   <style>
@@ -44,6 +46,8 @@
     #setores { border-left-color:#c0392b; }
     #alistamento { border-left-color:#2e8b57; }
     .marca { display:block; margin-top:14px; color:var(--ouro); letter-spacing:2px; font-size:.85rem; }
+    #versao { cursor:default; user-select:none; }
+    .toast-takano { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#1a1a1a; color:var(--ouro); border:1px solid var(--ouro); padding:10px 18px; border-radius:20px; font-size:.9rem; letter-spacing:1px; z-index:30; box-shadow:0 0 14px rgba(201,164,76,.4); }
     .versao { display:block; margin-top:6px; font-size:.7rem; color:#555; }
     .material { margin-top:16px; padding:12px 16px; border:1px dashed var(--ouro); border-radius:4px; }
     .material a { color:var(--ouro); }
@@ -53,6 +57,35 @@
     .servidor:first-child { border-top:none; }
     .servidor .botao { margin-top:0; padding:8px 20px; }
     .servidor .aviso { color:#aaa; font-size:.9rem; }
+    /* Janela do recrutamento */
+    .botao { border:none; cursor:pointer; font-size:1rem; font-family:inherit; }
+    #rec-fundo { position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:50; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:24px 12px; }
+    #rec-fundo.aberto { display:flex; }
+    #rec-janela { position:relative; width:100%; max-width:560px; background:var(--painel); border:1px solid var(--ouro); border-radius:8px; padding:24px; margin:auto 0; }
+    #rec-fechar { position:absolute; top:10px; right:12px; background:none; border:none; color:var(--ouro); font-size:1.6rem; cursor:pointer; line-height:1; }
+    #rec-janela h3 { margin-bottom:4px; }
+    #rec-janela h4 { color:var(--ouro); margin:18px 0 8px; }
+    #rec-janela .sub { color:#aaa; font-size:.9rem; }
+    .rec-cmd { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid #333; }
+    .rec-cmd:first-of-type { border-top:none; }
+    .rec-cmd .cargo { color:var(--ouro); font-size:.75rem; letter-spacing:1px; text-transform:uppercase; display:block; }
+    .rec-cmd .botao { margin-top:0; padding:8px 18px; font-size:.9rem; }
+    .rec-manual { background:var(--preto); border:1px solid #333; border-radius:6px; padding:12px; }
+    .rec-manual .botao { margin-top:0; padding:8px 18px; font-size:.9rem; }
+    .rec-manual label { display:flex; align-items:center; gap:10px; margin-top:12px; cursor:pointer; color:var(--texto); }
+    .rec-manual input { width:20px; height:20px; }
+    .rec-cmd .botao.bloqueado { opacity:.35; pointer-events:none; filter:grayscale(1); }
+    #rec-trava { color:#e0b0a8; font-size:.85rem; margin:6px 0; }
+    .alerta-nick { background:#4a3a12; border:1px solid var(--ouro); color:#ffe9a8; padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:.9rem; }
+    .rec-nome input { width:100%; padding:10px; background:var(--preto); color:var(--texto); border:1px solid var(--ouro); border-radius:4px; font-size:1rem; }
+    .rec-nome-res { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; background:var(--preto); border:1px dashed var(--ouro); border-radius:6px; padding:10px 12px; }
+    .rec-nome-res code { color:var(--ouro); font-size:1.05rem; word-break:break-word; }
+    .rec-nome-res .botao { margin-top:0; padding:6px 14px; font-size:.85rem; }
+    .rec-macro .uso { color:#aaa; font-size:.8rem; margin-bottom:6px; }
+    .rec-macro { background:var(--preto); border:1px solid #333; border-radius:6px; padding:12px; margin-bottom:10px; }
+    .rec-macro .tit { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+    .rec-macro .botao { margin-top:0; padding:6px 14px; font-size:.85rem; }
+    .rec-macro pre { white-space:pre-wrap; word-break:break-word; font-family:inherit; font-size:.9rem; color:#ddd; }
     /* Administração e guerra de recrutamento */
     #faixa-guerra .guerra-aviso { background:#4a1d1d; border:1px solid #c0392b; color:#ffd7d2; padding:10px 14px; border-radius:4px; margin-bottom:16px; font-weight:bold; }
     #admin { border-left-color:#c9a44c; }
@@ -62,6 +95,11 @@
     #admin .chave.guerra { border-top:none; color:#ffd7d2; font-weight:bold; }
     #admin .chave input { width:20px; height:20px; }
     #admin a { color:var(--ouro); }
+    #admin .grupo-cmd { color:#aaa; font-size:.8rem; letter-spacing:1px; text-transform:uppercase; margin:12px 0 0; }
+    .rec-cmd .disp { display:inline-block; font-size:.72rem; padding:1px 9px; border-radius:10px; background:#333; color:#ccc; margin-left:8px; vertical-align:middle; }
+    .rec-cmd .disp.on { background:#1d4d33; color:#7be0a4; }
+    #rec-disp { margin:8px 0 10px; padding:10px 12px; border-radius:6px; background:#1d4d33; color:#b6f0cd; font-size:.9rem; }
+    #rec-disp.nenhum { background:#2a2a2a; color:#bbb; }
     #admin .msg { margin-top:14px; padding:10px 14px; border-radius:4px; background:#222; }
     #admin .msg.erro { background:#4a1d1d; color:#ffb3b3; }
     #admin .msg.ok { background:#1d4d33; color:#b6f0cd; }
@@ -74,9 +112,9 @@
   <div class="flocos" aria-hidden="true"></div>
   <nav>
     <a href="#sobre">Sobre</a>
-    <a href="#setores">Setores</a>
     <a href="#servidores">Servidores</a>
     <a href="#alistamento">Alistamento</a>
+    <a href="#setores">Setores</a>
     <a href="#regras">Regras</a>
   </nav>
 
@@ -92,15 +130,6 @@
     <p>Somos a corporação do Exército Brasileiro de Laguna no RP do One State. Buscamos membros comprometidos com o roleplay e com a equipe.</p>
   </section>
 
-  <section id="setores">
-    <h2>Setores</h2>
-    <p style="margin-bottom:16px">Escolha o setor em que você quer servir:</p>
-
-    <div id="faixa-guerra"></div>
-    <div id="regimentos"></div>
-    <div id="paineis"></div>
-  </section>
-
   <section id="servidores">
     <h2>Servidores</h2>
     <p style="margin-bottom:12px">Acesse os servidores oficiais:</p>
@@ -110,13 +139,26 @@
   <section id="alistamento">
     <h2>Como se alistar</h2>
     <ol>
-      <li>Escolha seu setor e envie um pedido de amizade ao comando pelo Discord.</li>
+      <li>Escolha seu setor e clique em <strong>Quero me alistar</strong>.</li>
+      <li>Leia o manual do recruta e marque que leu.</li>
+      <li>Ajuste seu nome no Discord para <strong>[REC] SEU NOME [SEU SETOR]</strong>, usando o seu <strong>nickname do jogo</strong>.</li>
+      <li>Salve a macro de continência no jogo.</li>
+      <li>Chame o comando disponível pelo Discord.</li>
       <li>Participe do recrutamento por voz dentro do jogo.</li>
       <li>Após aprovado, receba sua setagem pelo Discord.</li>
-      <li>Padronize seu nome no Discord.</li>
-      <li>Salve a macro de continência.</li>
     </ol>
   </section>
+
+  <section id="setores">
+    <h2>Setores</h2>
+    <p style="margin-bottom:16px">Escolha o setor em que você quer servir:</p>
+
+    <div id="faixa-guerra"></div>
+    <div id="regimentos"></div>
+    <div id="paineis"></div>
+  </section>
+
+
 
   <section id="regras">
     <h2>Regras</h2>
@@ -126,6 +168,30 @@
       <li>Mantenha a comunicação limpa no rádio.</li>
     </ul>
   </section>
+
+  <div id="rec-fundo" aria-hidden="true">
+    <div id="rec-janela" role="dialog" aria-modal="true" aria-labelledby="rec-titulo">
+      <button id="rec-fechar" type="button" aria-label="Fechar">×</button>
+      <h3 id="rec-titulo">Quero me alistar</h3>
+      <p class="sub" id="rec-sub"></p>
+      <h4 id="h-manual">1. Leia o manual do recruta</h4>
+      <div id="rec-manual"></div>
+      <h4 id="h-nome">2. Ajuste seu nome no Discord</h4>
+      <div class="rec-nome">
+        <p class="sub" style="margin-bottom:8px">O nome do recruta segue o padrão <strong>[REC] SEU NOME [SEU SETOR]</strong>.</p>
+        <p class="alerta-nick">⚠️ Use o seu <strong>nickname (nome) do jogo</strong>, exatamente como aparece lá. Não use o apelido do Discord.</p>
+        <p class="sub" style="margin-bottom:8px">Digite seu nickname do jogo e copie:</p>
+        <input type="text" id="rec-nome-in" maxlength="24" placeholder="Seu nickname no jogo" autocomplete="off">
+        <div class="rec-nome-res"><code id="rec-nome-out"></code><button type="button" class="botao" id="rec-nome-copiar">Copiar</button></div>
+      </div>
+      <h4 id="h-macros">3. Copie as macros</h4>
+      <div id="rec-macros"></div>
+      <h4 id="h-cmd">4. Chame o comando no Discord</h4>
+      <div id="rec-disp" hidden></div>
+      <p class="sub" id="rec-dica" style="margin-bottom:6px"></p>
+      <div id="rec-comandos"></div>
+    </div>
+  </div>
 
   <section id="admin" hidden>
     <h2>⭐ Administração</h2>
@@ -140,13 +206,18 @@
     <div id="admin-painel" hidden>
       <p class="aviso" style="margin-bottom:12px">Ative o setor no dia do recrutamento dele. Na guerra de recrutamento, ative a chave geral para liberar todos de uma vez. As mudanças valem na hora para todo mundo.</p>
       <label class="chave guerra"><input type="checkbox" id="chk-guerra"> ⚔️ Guerra de recrutamento (libera TODOS os setores)</label>
+      <p style="margin:18px 0 4px;color:var(--ouro);font-weight:bold">Setores abertos para recrutamento</p>
       <div id="chaves-setores"></div>
+      <p style="margin:22px 0 4px;color:var(--ouro);font-weight:bold">Comandos disponíveis para recrutar no Discord</p>
+      <p class="aviso" style="margin-bottom:6px">Marque quem está disponível agora. O recruta vê um 🟢 ao lado do nome e os disponíveis aparecem primeiro.</p>
+      <div id="chaves-comandos"></div>
+      <button class="botao cinza-adm" id="zerar-cmds" type="button" style="margin-top:14px;padding:8px 16px;font-size:.9rem;background:#444;color:#eee">⚪ Desmarcar todos os comandos</button>
       <p class="aviso" style="margin-top:12px">Sessão: <span id="adm-quem"></span> · <a href="#" id="adm-sair">sair</a></p>
     </div>
     <div class="msg" id="adm-msg" hidden></div>
   </section>
 
-  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="marca">Exército Brasileiro | Laguna BR</span><span class="versao">v1.32</span></footer>
+  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="marca">Exército Brasileiro | Laguna BR</span><span class="versao" id="versao" title="Forjado por Takano">v1.32</span></footer>
 
   <script>
     // Cole os links dos servidores entre as aspas. Deixando vazio, aparece "link em breve".
@@ -191,39 +262,47 @@
     // Cada setor tem até 3 comandos (1º, 2º e 3º), nesta ordem. Deixe nome: "" se a vaga estiver livre.
     //   comandos: [ { nome: "Nome", link: "link do perfil no Discord" }, ... ]
     // Para mostrar o manual do recruta de um setor: material: "link do material"
+    // tag = como o setor aparece no nome do Discord: [REC] SEU NOME [tag]
     // O botão "Quero me alistar" leva ao perfil do 1º comando que tiver link.
     // "aberto" é o padrão. Com o Firebase configurado, quem decide é o administrador (página /#admin).
+    // Macros que aparecem para TODOS os setores. {setor} vira o nome do setor.
+    // Cada setor também pode ter as suas, com:  macros: [ { titulo: "...", uso: "...", texto: "..." } ]  na linha dele.
+    // Se "texto" ficar vazio, a macro não aparece. Para pular linha dentro do texto, use \n.
+    const MACROS = [];
     const CARGOS = ["1º Comando", "2º Comando", "3º Comando"];
     const regimentos = [
       { nome: "1º Regimento", setores: [
-        { id: "sul", nome: "Sul", aberto: true, material: "", comandos: [
+        { id: "sul", tag: "SUL", nome: "Sul", aberto: true, material: "", comandos: [
           { nome: "Don Milliard", link: "https://discord.com/users/1573134322917974206" },
           { nome: "Dona Milliard", link: "https://discord.com/users/697809677932691578" },
           { nome: "Ace MPV", link: "https://discord.com/users/1015746061874249788" }
         ]},
-        { id: "terra", nome: "Terra", aberto: true, material: "", comandos: [
+        { id: "terra", tag: "TERRA", nome: "Terra", aberto: true, material: "", comandos: [
           { nome: "Faby Dagny", link: "https://discord.com/users/1560699898628935861" },
           { nome: "King Gomes", link: "" },
           { nome: "", link: "" }
         ]},
-        { id: "papa", nome: "PAPA", aberto: true, material: "", comandos: [
+        { id: "papa", tag: "PAPA", nome: "PAPA", aberto: true, material: "", comandos: [
           { nome: "Sr Tinhoso", link: "https://discord.com/users/1356085130493558845" },
           { nome: "Kauan Castellano", link: "https://discord.com/users/1516937250338898022" },
           { nome: "Nyx Castellano", link: "https://discord.com/users/1350939562603708446" }
         ]}
       ]},
       { nome: "2º Regimento", setores: [
-        { id: "centro", nome: "Artilharia - Centro", aberto: true, material: "https://docs.google.com/document/d/1pv5_EdXI7xEZNdMbKop_qKNFS_aedTCC/edit?usp=drivesdk&ouid=111441435220511674951&rtpof=true&sd=true", comandos: [
+        { id: "centro", tag: "CENTRO", nome: "Artilharia - Centro", aberto: true, material: "https://docs.google.com/document/d/1pv5_EdXI7xEZNdMbKop_qKNFS_aedTCC/edit?usp=drivesdk&ouid=111441435220511674951&rtpof=true&sd=true", macros: [
+        { titulo: "Macro de continência", uso: "Salve no jogo (não envie ao comando).", texto: "MINHAS CONTINÊNCIAS [REC][ARTILHARIA-CENTRO] SE APRESENTANDO, A QRV TOTAL!!" }
+      ],
+      comandos: [
           { nome: "Sr Takano", link: "https://discord.com/users/1479141006447345730" },
           { nome: "Oh Takachi", link: "https://discord.com/users/1544491633725153331" },
           { nome: "Sr Takudo", link: "https://discord.com/users/870492478103502880" }
         ]},
-        { id: "aero", nome: "Aero Leste", aberto: true, material: "", comandos: [
+        { id: "aero", tag: "LESTE", nome: "Aero Leste", aberto: true, material: "", comandos: [
           { nome: "Rj Oliveira", link: "https://discord.com/users/1547577214382379049" },
           { nome: "Sra Kih", link: "https://discord.com/users/950916497142849546" },
           { nome: "Anaya Ghelardi", link: "https://discord.com/users/1540216438856359960" }
         ]},
-        { id: "norte", nome: "Norte", aberto: true, material: "", comandos: [
+        { id: "norte", tag: "NORTE", nome: "Norte", aberto: true, material: "", comandos: [
           { nome: "Adon Salvatore", link: "https://discord.com/users/1173694432843931679" },
           { nome: "Thay Surtada", link: "https://discord.com/users/602487489802010634" },
           { nome: "Souza West", link: "https://discord.com/users/1150381584999010384" }
@@ -238,7 +317,136 @@
     // Estado vindo do banco: { guerra: bool, setores: { id: bool } }  (null = usar o "aberto" padrão)
     let estado = null;
     const dbUrl = () => DB_URL.replace(/\/$/, "");
+    const chaveCmd = (st, i) => st.id + "-" + (i + 1);
+    const temInfoCmd = () => !!(estado && estado.comandos);
+    const cmdDisponivel = (st, i) => !!(estado && estado.comandos && estado.comandos[chaveCmd(st, i)]);
+    let recAtual = null;
     const setorAberto = st => estado ? !!(estado.guerra || (estado.setores && estado.setores[st.id])) : st.aberto;
+
+    // ===== Janela "Quero me alistar": macros para copiar + comandos na ordem =====
+    const recFundo = document.getElementById("rec-fundo");
+    function copiarTexto(texto) {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(texto);
+      return new Promise((ok, erro) => {
+        const t = document.createElement("textarea");
+        t.value = texto; t.style.position = "fixed"; t.style.opacity = "0";
+        document.body.appendChild(t); t.select();
+        try { document.execCommand("copy") ? ok() : erro(); } catch (e) { erro(e); } t.remove();
+      });
+    }
+    function abrirRec(st, reg) {
+      document.getElementById("rec-titulo").textContent = "Alistamento — " + st.nome;
+      document.getElementById("rec-sub").textContent = reg.nome + " do Exército Brasileiro de Laguna";
+
+      const boxMan = document.getElementById("rec-manual");
+      boxMan.innerHTML = "";
+      const precisaLer = !!st.material;
+      if (precisaLer) {
+        boxMan.className = "rec-manual";
+        boxMan.innerHTML = '<p class="sub" style="margin-bottom:10px">Leia antes de chamar o comando. É rápido e evita perguntas repetidas.</p>' +
+          '<a class="botao" target="_blank" rel="noopener">📚 Abrir manual do recruta</a>' +
+          '<label><input type="checkbox" id="rec-li"> Li o manual do recruta</label>';
+        boxMan.querySelector("a").href = st.material;
+      } else {
+        boxMan.className = "";
+        boxMan.innerHTML = '<p class="sub">O manual deste setor ainda não foi disponibilizado.</p>';
+      }
+      // Gerador de nome: [REC] SEU NOME [SETOR]
+      const inNome = document.getElementById("rec-nome-in");
+      const outNome = document.getElementById("rec-nome-out");
+      const btnNome = document.getElementById("rec-nome-copiar");
+      const tag = st.tag || st.nome.toUpperCase();
+      inNome.value = "";
+      const geraNome = () => { const n = inNome.value.trim().toUpperCase(); return "[REC] " + (n || "SEU NICKNAME") + " [" + tag + "]"; };
+      outNome.textContent = geraNome();
+      inNome.oninput = () => { outNome.textContent = geraNome(); };
+      btnNome.onclick = () => {
+        if (!inNome.value.trim()) { inNome.focus(); return; }
+        copiarTexto(geraNome()).then(() => { btnNome.textContent = "Copiado ✓"; }).catch(() => { btnNome.textContent = "Selecione e copie"; });
+        setTimeout(() => { btnNome.textContent = "Copiar"; }, 2000);
+      };
+
+      const boxM = document.getElementById("rec-macros");
+      boxM.innerHTML = "";
+      MACROS.concat(st.macros || []).filter(m => m.texto).forEach(m => {
+        const texto = m.texto.replace(/\{setor\}/g, st.nome);
+        const d = document.createElement("div");
+        d.className = "rec-macro";
+        d.innerHTML = '<div class="tit"><strong></strong><button type="button" class="botao">Copiar</button></div><div class="uso"></div><pre></pre>';
+        d.querySelector("strong").textContent = m.titulo;
+        d.querySelector(".uso").textContent = m.uso || "";
+        d.querySelector("pre").textContent = texto;
+        const b = d.querySelector("button");
+        b.addEventListener("click", () => {
+          copiarTexto(texto).then(() => { b.textContent = "Copiado ✓"; }).catch(() => { b.textContent = "Selecione e copie"; });
+          setTimeout(() => { b.textContent = "Copiar"; }, 2000);
+        });
+        boxM.appendChild(d);
+      });
+      const temMacros = boxM.children.length > 0;
+      document.getElementById("h-macros").hidden = !temMacros;
+      boxM.hidden = !temMacros;
+      document.getElementById("h-cmd").textContent = (temMacros ? "4" : "3") + ". Chame o comando no Discord";
+
+      const boxC = document.getElementById("rec-comandos");
+      boxC.innerHTML = "";
+      recAtual = { st: st, reg: reg };
+      const info = temInfoCmd();
+      const lista = st.comandos.map((c, i) => ({ c: c, i: i, on: cmdDisponivel(st, i) })).filter(x => x.c.nome);
+      if (info) lista.sort((a, b) => (b.on - a.on) || (a.i - b.i));
+      const aviso = document.getElementById("rec-disp");
+      const livres = lista.filter(x => x.on);
+      if (info) {
+        aviso.hidden = false;
+        aviso.className = livres.length ? "" : "nenhum";
+        aviso.textContent = livres.length
+          ? "🟢 Disponível agora para completar seu recrutamento: " + livres.map(x => x.c.nome).join(", ")
+          : "Nenhum comando está marcado como disponível agora. Chame na ordem e aguarde.";
+      } else { aviso.hidden = true; }
+      document.getElementById("rec-dica").textContent = info && livres.length
+        ? "Chame primeiro quem está disponível (🟢) e envie o pedido de amizade."
+        : "Chame na ordem: se o 1º comando não responder, tente o 2º, depois o 3º, e envie o pedido de amizade.";
+      lista.forEach(({ c, i, on }) => {
+        const d = document.createElement("div");
+        d.className = "rec-cmd";
+        d.innerHTML = '<div><span class="cargo"></span><strong></strong></div>';
+        d.querySelector(".cargo").textContent = CARGOS[i];
+        d.querySelector("strong").textContent = c.nome;
+        if (info) {
+          const bd = document.createElement("span");
+          bd.className = "disp" + (on ? " on" : "");
+          bd.textContent = on ? "🟢 disponível" : "⚪ indisponível";
+          d.querySelector("strong").appendChild(bd);
+        }
+        if (c.link) {
+          const a = document.createElement("a");
+          a.className = "botao"; a.href = c.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Chamar no Discord";
+          d.appendChild(a);
+        } else {
+          const sp = document.createElement("span"); sp.className = "sub"; sp.textContent = "sem link disponível"; d.appendChild(sp);
+        }
+        boxC.appendChild(d);
+      });
+
+      const trava = document.createElement("p");
+      trava.id = "rec-trava"; trava.textContent = "🔒 Marque “Li o manual do recruta” para liberar os botões.";
+      boxC.prepend(trava);
+      const li = document.getElementById("rec-li");
+      const aplica = () => {
+        const liberado = !precisaLer || li.checked;
+        trava.hidden = liberado;
+        boxC.querySelectorAll("a.botao").forEach(a => { a.classList.toggle("bloqueado", !liberado); a.setAttribute("aria-disabled", String(!liberado)); a.tabIndex = liberado ? 0 : -1; });
+      };
+      if (li) li.addEventListener("change", aplica);
+      aplica();
+
+      recFundo.classList.add("aberto"); recFundo.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    function fecharRec() { recAtual = null; recFundo.classList.remove("aberto"); recFundo.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
+    document.getElementById("rec-fechar").addEventListener("click", fecharRec);
+    recFundo.addEventListener("click", e => { if (e.target === recFundo) fecharRec(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") fecharRec(); });
 
     function montar() {
       const atualEl = document.querySelector(".aba.ativa");
@@ -269,12 +477,10 @@
           painel.id = st.id;
           painel.innerHTML = "<h3 style='color:var(--ouro)'>" + st.nome + "</h3><p>" + reg.nome + " do Exército Brasileiro de Laguna. " +
             (aberto ? "Recrutamento aberto: a seleção é feita por voz dentro do jogo e a sua setagem é feita pelo Discord." : "O recrutamento ainda não está aberto para este setor. Ele é aberto no dia do recrutamento do setor.") + "</p>" +
-            (st.comandos.some(c => c.nome) ? '<p style="margin-top:8px"><strong>Comando:</strong></p><ul style="margin-top:4px">' +
-              st.comandos.map((c, i) => c.nome ? '<li>' + CARGOS[i] + ': ' + (c.link ? '<a style="color:var(--ouro)" href="' + c.link + '" target="_blank" rel="noopener">' + c.nome + '</a>' : c.nome) + '</li>' : "").join("") + '</ul>' : "") +
-            '<div class="material"><strong>📚 Manual do recruta</strong><br>' +
-            (st.material ? '<a href="' + st.material + '" target="_blank" rel="noopener">Acessar manual do recruta</a>' : '<span class="aviso">O manual do recruta deste setor ainda não foi disponibilizado.</span>') + '</div>' +
-            (aberto && st.comandos.some(c => c.nome && c.link) ? '<a class="botao" href="' + st.comandos.find(c => c.nome && c.link).link + '" target="_blank" rel="noopener">Quero me alistar</a>' : "");
+            (aberto && st.comandos.some(c => c.nome) ? '<button type="button" class="botao" data-rec="' + st.id + '">Quero me alistar</button>' : "");
           boxPaineis.appendChild(painel);
+          const btnRec = painel.querySelector("[data-rec]");
+          if (btnRec) btnRec.addEventListener("click", () => abrirRec(st, reg));
 
           aba.addEventListener("click", () => {
             document.querySelectorAll(".aba").forEach(x => x.classList.remove("ativa"));
@@ -287,6 +493,7 @@
 
       const alvo = document.querySelector('[data-alvo="' + atual + '"]') || document.querySelector('[data-alvo="centro"]');
       alvo.click();
+      if (recAtual && recFundo.classList.contains("aberto")) abrirRec(recAtual.st, recAtual.reg);
     }
 
     // Lê o estado do banco (visitantes e admin). Se falhar, mantém o que já estava.
@@ -337,11 +544,31 @@
         l.innerHTML = '<input type="checkbox" data-setor="' + st.id + '"' + (marcado ? " checked" : "") + '> ' + reg.nome + " — " + st.nome;
         box.appendChild(l);
       }));
+
+      const boxC = document.getElementById("chaves-comandos");
+      boxC.innerHTML = "";
+      regimentos.forEach(reg => reg.setores.forEach(st => {
+        if (!st.comandos.some(c => c.nome)) return;
+        const g = document.createElement("p");
+        g.className = "grupo-cmd"; g.textContent = st.nome;
+        boxC.appendChild(g);
+        st.comandos.forEach((c, i) => {
+          if (!c.nome) return;
+          const l = document.createElement("label");
+          l.className = "chave";
+          const inp = document.createElement("input");
+          inp.type = "checkbox"; inp.dataset.cmd = chaveCmd(st, i); inp.checked = cmdDisponivel(st, i);
+          l.appendChild(inp);
+          l.appendChild(document.createTextNode(" " + CARGOS[i] + ": " + c.nome));
+          boxC.appendChild(l);
+        });
+      }));
     }
 
     async function salvarEstado() {
-      const novo = { guerra: document.getElementById("chk-guerra").checked, setores: {} };
+      const novo = { guerra: document.getElementById("chk-guerra").checked, setores: {}, comandos: {} };
       document.querySelectorAll("#chaves-setores input").forEach(i => { novo.setores[i.dataset.setor] = i.checked; });
+      document.querySelectorAll("#chaves-comandos input").forEach(i => { novo.comandos[i.dataset.cmd] = i.checked; });
       try {
         const r = await fetch(dbUrl() + "/estado.json?auth=" + encodeURIComponent(token), { method: "PUT", body: JSON.stringify(novo) });
         if (r.status === 401 || r.status === 403) { token = null; admPainel.hidden = true; admLogin.hidden = false; admMostra("Sua sessão expirou ou você não tem permissão. Entre de novo.", "erro"); return; }
@@ -372,10 +599,35 @@
 
     document.getElementById("chk-guerra").addEventListener("change", salvarEstado);
     document.getElementById("chaves-setores").addEventListener("change", salvarEstado);
+    document.getElementById("chaves-comandos").addEventListener("change", salvarEstado);
+    document.getElementById("zerar-cmds").addEventListener("click", () => {
+      document.querySelectorAll("#chaves-comandos input").forEach(i => { i.checked = false; });
+      salvarEstado();
+    });
     document.getElementById("adm-sair").addEventListener("click", e => {
       e.preventDefault(); token = null; admPainel.hidden = true; admLogin.hidden = false; admMsg.hidden = true;
       secAdmin.hidden = true; history.replaceState(null, "", location.pathname);
     });
+  </script>
+  <script>
+    // Assinatura discreta
+    console.log("%c⚔ Forjado por Takano %c· Exército Brasileiro de Laguna", "color:#c9a44c;font-weight:bold;font-size:13px", "color:#999");
+    (function () {
+      const v = document.getElementById("versao");
+      let cliques = 0, t;
+      v.addEventListener("click", () => {
+        clearTimeout(t); cliques++;
+        t = setTimeout(() => { cliques = 0; }, 1500);
+        if (cliques >= 5) {
+          cliques = 0;
+          const d = document.createElement("div");
+          d.className = "toast-takano";
+          d.textContent = "⚔ Forjado por Takano";
+          document.body.appendChild(d);
+          setTimeout(() => d.remove(), 2500);
+        }
+      });
+    })();
   </script>
 </body>
 </html>
