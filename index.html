@@ -26,12 +26,13 @@
     .aba.ativa { background:var(--ouro); color:var(--preto); font-weight:bold; }
     .aba.breve { opacity:.5; }
     .abas { align-items:center; }
-    .bloco-abertos h3 { color:#7be0a4; margin:16px 0 10px; }
+    .bloco-abertos h3 { color:var(--ouro); margin:16px 0 10px; }
     .bloco-breves { margin-top:6px; }
-    .bloco-breves h3 { color:#999; font-size:.85rem; font-weight:normal; letter-spacing:1px; text-transform:uppercase; margin:10px 0 6px; }
-    .aba:not(.breve) { font-size:1.25rem; padding:16px 30px; border-width:2px; box-shadow:0 0 14px var(--ouro); font-weight:bold; }
-    .aba .selo-aberto { display:block; font-size:.7rem; letter-spacing:1px; color:#7be0a4; margin-top:2px; font-weight:normal; }
-    .aba.ativa .selo-aberto { color:#14532d; }
+    .bloco-breves h3 { color:var(--ouro); opacity:.6; font-size:.85rem; font-weight:normal; letter-spacing:1px; text-transform:uppercase; margin:10px 0 6px; }
+    .aba:not(.breve) { font-size:1.25rem; padding:16px 30px; border-width:2px; font-weight:bold; }
+    .aba:not(.breve) { color:#7be0a4; }
+    .aba:not(.breve).ativa { color:#14532d; }
+    .aba .selo-aberto { display:block; font-size:.7rem; letter-spacing:1px; color:inherit; opacity:.75; margin-top:2px; font-weight:normal; }
     .aba.breve { font-size:.78rem; padding:5px 11px; opacity:.45; }
     .conteudo-setor { display:none; }
     .conteudo-setor.ativo { display:block; }
@@ -474,7 +475,7 @@
 
       const blocoA = document.createElement("div");
       blocoA.className = "bloco-abertos";
-      blocoA.innerHTML = '<h3>🟢 Recrutamento aberto</h3>';
+      blocoA.innerHTML = '<h3>Recrutamento aberto</h3>';
       const linhaA = document.createElement("div");
       linhaA.className = "abas";
       blocoA.appendChild(linhaA);
