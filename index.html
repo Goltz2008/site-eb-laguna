@@ -227,7 +227,7 @@
     <div class="msg" id="adm-msg" hidden></div>
   </section>
 
-  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="marca">Exército Brasileiro | Laguna BR</span><span class="versao" id="versao" title="Forjado por Takano">v1.33</span></footer>
+  <footer><p class="natal">🎅 Feliz Natal e um ótimo 2027! 🎅</p>Site de roleplay do jogo One State. Sem vínculo com o Exército Brasileiro real.<span class="marca">Exército Brasileiro | Laguna BR</span><span class="versao" id="versao" title="Forjado por Takano">v1.34</span></footer>
 
   <script>
     const servidores = [
@@ -291,7 +291,11 @@
       comandos: [
           { nome: "Sr Takano", link: "https://discord.com/users/1479141006447345730" },
           { nome: "Oh Takachi", link: "https://discord.com/users/1544491633725153331" },
-          { nome: "Sr Takudo", link: "https://discord.com/users/870492478103502880" }
+          { nome: "Sr Takudo", link: "https://discord.com/users/870492478103502880" },
+          { nome: "Surtadinho Dagny", link: "https://discord.com/users/1055460327120179200", cargo: "[TEN-GEN]", temp: true },
+          { nome: "Welber Shelby", link: "https://discord.com/users/925388179454984222", cargo: "[1° CEL-AUX]", temp: true },
+          { nome: "Chizin Ch", link: "https://discord.com/users/753342373173395597", cargo: "[MAJ]", temp: true },
+          { nome: "Sr Zeusx", link: "https://discord.com/users/1473333400499912908", cargo: "[2° CEL]", temp: true }
         ]},
         { id: "aero", tag: "LESTE", nome: "Aero Leste", aberto: true, material: "", comandos: [
           { nome: "Rj Oliveira", link: "https://discord.com/users/1547577214382379049" },
@@ -423,7 +427,7 @@
         const d = document.createElement("div");
         d.className = "rec-cmd";
         d.innerHTML = '<div><span class="cargo"></span><strong></strong></div>';
-        d.querySelector(".cargo").textContent = CARGOS[i];
+        d.querySelector(".cargo").textContent = c.cargo ? c.cargo + " · temporário" : CARGOS[i];
         d.querySelector("strong").textContent = c.nome;
         if (info) {
           const bd = document.createElement("span");
@@ -586,7 +590,7 @@
           const inp = document.createElement("input");
           inp.type = "checkbox"; inp.dataset.cmd = chaveCmd(st, i); inp.checked = cmdDisponivel(st, i);
           l.appendChild(inp);
-          l.appendChild(document.createTextNode(" " + CARGOS[i] + ": " + c.nome));
+          l.appendChild(document.createTextNode(" " + (c.cargo ? c.cargo + " (temporário)" : CARGOS[i]) + ": " + c.nome));
           boxC.appendChild(l);
         });
       }));
